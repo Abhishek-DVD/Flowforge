@@ -54,6 +54,23 @@ PostgreSQL runs in a shared container with separate logical databases for Auth, 
 
 ## Key Highlights
 
+## Screenshots
+
+### Dashboard
+![FlowForge Dashboard](screenshots/dashboard.png)
+
+### Visual Workflow Editor
+![Workflow Editor](screenshots/workflow-editor.png)
+
+### Execution Monitoring
+![Execution Monitor](screenshots/execution-monitor.png)
+
+### Failure and Retry Handling
+![Failure and Retry](screenshots/failure-retry.png)
+
+### Application Monitoring
+![Grafana Monitoring](screenshots/grafana-monitoring.png)
+
 - Microservices architecture using Java Spring Boot.
 - JWT-based authentication and protected API Gateway routes.
 - Visual workflow creation and graph management.
