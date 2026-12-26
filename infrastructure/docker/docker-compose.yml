@@ -6,7 +6,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: flowforge
-      POSTGRES_PASSWORD: flowforge_dev
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_DB: flowforge_auth
     ports:
       - "5433:5432"
@@ -42,6 +42,58 @@ services:
     volumes:
       - kafka_data:/var/lib/kafka/data
 
+  worker-service:
+    build:
+      context: ../../services/worker-service
+      dockerfile: Dockerfile
+    container_name: flowforge-worker
+    ports:
+      - "8084:8084"
+    environment:
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://host.docker.internal:8761/eureka/
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/flowforge_worker
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+    depends_on:
+      - kafka
+
+  prometheus:
+    image: prom/prometheus:v3.2.1
+    container_name: flowforge-prometheus
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ../monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+    depends_on:
+      - kafka
+
+  grafana:
+    image: grafana/grafana:11.5.2
+    container_name: flowforge-grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in .env}
+    depends_on:
+      - prometheus
+
 volumes:
   postgres_data:
   kafka_data:
+  prometheus_data:
+  grafana_data:

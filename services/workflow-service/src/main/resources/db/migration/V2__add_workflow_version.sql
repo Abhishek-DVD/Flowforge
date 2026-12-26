@@ -1,0 +1,2 @@
+ALTER TABLE workflows
+ADD COLUMN version_number INTEGER NOT NULL DEFAULT 1;

@@ -13,6 +13,7 @@ import com.flowforge.auth.exception.InvalidCredentialsException;
 import com.flowforge.auth.repository.RoleRepository;
 import com.flowforge.auth.repository.UserRepository;
 
+import java.util.UUID;
 import java.util.List;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -105,10 +106,10 @@ public class AuthService {
     }
 
     @Transactional(readOnly = true)
-    public UserProfileResponse getProfile(String email) {
+    public UserProfileResponse getProfile(String userId) {
 
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        User user = userRepository.findById(UUID.fromString(userId))
+            .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
         List<String> roles = user.getRoles()
                 .stream()
